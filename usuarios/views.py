@@ -1,3 +1,102 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .models import Usuario, Rol
+from .forms import RegistroForm, LoginForm
+from functools import wraps
 
-# Create your views here.
+# Decorador personalizado para roles
+def role_required(*role_names):
+    def decorator(view_func):
+        @wraps(view_func)
+        def _wrapped_view(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                return redirect('login')
+            if request.user.id_rol and request.user.id_rol.nombre in role_names:
+                return view_func(request, *args, **kwargs)
+            messages.error(request, "No tienes permisos para acceder a esta área.")
+            return redirect('home')
+        return _wrapped_view
+    return decorator
+
+def user_login(request):
+    if request.method == 'POST':
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            correo = form.cleaned_data.get('correo')
+            contrasena = form.cleaned_data.get('contrasena')
+            user = authenticate(request, username=correo, password=contrasena)
+            if user is not None:
+                auth_login(request, user)
+                messages.success(request, f"Bienvenido, {user.nombre}")
+                return redirect('home')
+            else:
+                messages.error(request, "Credenciales incorrectas.")
+    else:
+        form = LoginForm()
+    return render(request, 'usuarios/login.html', {'form': form})
+
+def user_logout(request):
+    auth_logout(request)
+    messages.info(request, "Has cerrado sesión correctamente.")
+    return redirect('login')
+
+@login_required
+def home(request):
+    return render(request, 'usuarios/home.html')
+
+# CRUD Views para Usuarios
+@login_required
+@role_required('Administrador')
+def user_list(request):
+    usuarios = Usuario.objects.all()
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
+        return render(request, 'usuarios/partials/user_list.html', {'usuarios': usuarios})
+    return render(request, 'usuarios/user_list_page.html', {'usuarios': usuarios})
+
+@login_required
+@role_required('Administrador')
+def user_create(request):
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Usuario creado exitosamente.")
+            return redirect('user_list')
+    else:
+        form = RegistroForm()
+    
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
+        return render(request, 'usuarios/partials/user_form.html', {'form': form, 'action': 'Crear'})
+    return render(request, 'usuarios/user_form_page.html', {'form': form, 'action': 'Crear'})
+
+@login_required
+@role_required('Administrador')
+def user_update(request, pk):
+    usuario = get_object_or_404(Usuario, pk=pk)
+    if request.method == 'POST':
+        form = RegistroForm(request.POST, instance=usuario)
+        # Nota: La contraseña debería ser opcional en update, pero para simplificar
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Usuario actualizado exitosamente.")
+            return redirect('user_list')
+    else:
+        form = RegistroForm(instance=usuario)
+        
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
+        return render(request, 'usuarios/partials/user_form.html', {'form': form, 'action': 'Actualizar'})
+    return render(request, 'usuarios/user_form_page.html', {'form': form, 'action': 'Actualizar'})
+
+@login_required
+@role_required('Administrador')
+def user_delete(request, pk):
+    usuario = get_object_or_404(Usuario, pk=pk)
+    if request.method == 'POST':
+        usuario.delete()
+        messages.success(request, "Usuario eliminado correctamente.")
+        return redirect('user_list')
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
+        return render(request, 'usuarios/partials/user_confirm_delete.html', {'usuario': usuario})
+    return render(request, 'usuarios/user_confirm_delete_page.html', {'usuario': usuario})
