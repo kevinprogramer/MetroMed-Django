@@ -33,37 +33,38 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}">Iniciar Sesión</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-outline-light ms-2 px-3 premium-btn" href="{% url 'register' %}">Regístrate</a>
+                        </li>
                     {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Toasts (Alertas) -->
-    <div class="toast-container position-fixed top-0 end-0 p-3">
-        {% if messages %}
-            {% for message in messages %}
-            <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="toast-header bg-{{ message.tags }} text-white">
-                    <strong class="me-auto">MetroMed Notificación</strong>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-                <div class="toast-body">
-                    {{ message }}
-                </div>
-            </div>
-            {% endfor %}
-        {% endif %}
-    </div>
-
-    <!-- Contenedor SPA -->
-    <main class="container mt-4" id="spa-content">
-        {% block content %}
-        {% endblock content %}
-    </main>
-
     <!-- Scripts Locales -->
     <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/sweetalert2.all.min.js"></script>
     <script src="/static/js/spa.js"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            {% if messages %}
+                {% for message in messages %}
+                    Swal.fire({
+                        title: '{{ message.tags|title }}',
+                        text: '{{ message }}',
+                        icon: '{% if message.tags == "error" %}error{% elif message.tags == "success" %}success{% else %}info{% endif %}',
+                        confirmButtonColor: '#66cdaa',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 4000,
+                        timerProgressBar: true
+                    });
+                {% endfor %}
+            {% endif %}
+        });
+    </script>
 </body>
 </html>

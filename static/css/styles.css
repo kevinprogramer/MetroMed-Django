@@ -2,50 +2,84 @@
     --color-primary: #7fffd4; /* Aguamarina */
     --color-primary-dark: #66cdaa;
     --color-secondary: #2c3e50;
-    --color-light: #f8f9fa;
-    --color-dark: #343a40;
+    --color-light: #f4f7f6;
+    --color-dark: #2d3748;
 }
 
 body {
     background-color: var(--color-light);
     color: var(--color-dark);
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 
 .navbar {
-    background-color: var(--color-primary) !important;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 1rem 2rem;
+}
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
 }
 .navbar-brand, .nav-link {
     color: var(--color-secondary) !important;
-    font-weight: bold;
+    font-weight: 600;
+    transition: all 0.3s ease;
 }
 .nav-link:hover {
-    color: var(--color-dark) !important;
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.premium-btn {
+    border-radius: 50px;
+    border: 2px solid var(--color-secondary);
+    color: var(--color-secondary) !important;
+    font-weight: 700;
+}
+.premium-btn:hover {
+    background-color: var(--color-secondary);
+    color: white !important;
 }
 
 .btn-primary {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary-dark);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    border: none;
     color: var(--color-secondary);
-    font-weight: bold;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(102, 205, 170, 0.4);
 }
 .btn-primary:hover {
-    background-color: var(--color-primary-dark);
-    border-color: var(--color-primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(102, 205, 170, 0.6);
     color: white;
 }
 
 .card {
     border: none;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    background: white;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     margin-bottom: 20px;
 }
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
 .card-header {
-    background-color: var(--color-primary);
+    background-color: transparent;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
     color: var(--color-secondary);
-    font-weight: bold;
+    font-weight: 700;
+    padding: 1.5rem;
 }
 
-/* Toasts */
-.toast-container {
-    z-index: 1055;
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
 }
+

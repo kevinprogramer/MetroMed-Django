@@ -41,6 +41,28 @@ def user_logout(request):
     auth_logout(request)
     messages.info(request, "Has cerrado sesión correctamente.")
     return redirect('login')
+def user_register(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+        
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            # Asignar rol de usuario regular por defecto
+            rol_regular = Rol.objects.filter(nombre='Usuario Regular').first()
+            if rol_regular:
+                user.id_rol = rol_regular
+            user.save()
+            messages.success(request, "Registro exitoso. ¡Bienvenido a MetroMed!")
+            auth_login(request, user)
+            return redirect('home')
+    else:
+        form = RegistroForm()
+        
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
+        return render(request, 'usuarios/partials/register.html', {'form': form})
+    return render(request, 'usuarios/register.html', {'form': form})
 
 @login_required
 def home(request):

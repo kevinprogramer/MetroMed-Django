@@ -1,0 +1,45 @@
+<!-- Partial: Registro para SPA -->
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card premium-card">
+            <div class="card-header text-center py-4 bg-transparent border-0">
+                <h3 class="mb-0 fw-bold text-primary">Crea tu cuenta en MetroMed</h3>
+                <p class="text-muted mt-2">Únete a la nueva era del transporte</p>
+            </div>
+            <div class="card-body px-5 pb-5">
+                <form method="post" action="{% url 'register' %}" data-spa-form novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nombre completo</label>
+                        <input type="text" name="nombre" class="form-control form-control-lg"
+                               pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$"
+                               value="{{ form.nombre.value|default:'' }}"
+                               placeholder="Tu nombre aquí" required>
+                        {% if form.nombre.errors %}<div class="text-danger small mt-1">{{ form.nombre.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Correo electrónico</label>
+                        <input type="email" name="correo" class="form-control form-control-lg"
+                               value="{{ form.correo.value|default:'' }}"
+                               placeholder="usuario@correo.com" required>
+                        {% if form.correo.errors %}<div class="text-danger small mt-1">{{ form.correo.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Contraseña</label>
+                        <input type="password" name="contrasena" class="form-control form-control-lg"
+                               pattern="^[a-zA-Z0-9]+$"
+                               placeholder="Crea una contraseña segura" required minlength="8">
+                        <div class="form-text">Debe contener solo letras y números (mínimo 8 caracteres).</div>
+                        {% if form.contrasena.errors %}<div class="text-danger small mt-1">{{ form.contrasena.errors }}</div>{% endif %}
+                    </div>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">Registrarme</button>
+                    </div>
+                    <div class="text-center mt-4">
+                        <p class="text-muted">¿Ya tienes cuenta? <a href="{% url 'login' %}" data-spa-link class="text-decoration-none fw-bold">Inicia Sesión</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
