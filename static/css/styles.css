@@ -1,0 +1,51 @@
+:root {
+    --color-primary: #7fffd4; /* Aguamarina */
+    --color-primary-dark: #66cdaa;
+    --color-secondary: #2c3e50;
+    --color-light: #f8f9fa;
+    --color-dark: #343a40;
+}
+
+body {
+    background-color: var(--color-light);
+    color: var(--color-dark);
+}
+
+.navbar {
+    background-color: var(--color-primary) !important;
+}
+.navbar-brand, .nav-link {
+    color: var(--color-secondary) !important;
+    font-weight: bold;
+}
+.nav-link:hover {
+    color: var(--color-dark) !important;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary-dark);
+    color: var(--color-secondary);
+    font-weight: bold;
+}
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+    color: white;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+.card-header {
+    background-color: var(--color-primary);
+    color: var(--color-secondary);
+    font-weight: bold;
+}
+
+/* Toasts */
+.toast-container {
+    z-index: 1055;
+}
