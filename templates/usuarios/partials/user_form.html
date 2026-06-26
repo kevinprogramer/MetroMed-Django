@@ -1,0 +1,42 @@
+<!-- Partial: Formulario de usuario para SPA -->
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header">
+                {% if action == 'Crear' %}➕{% else %}✏️{% endif %} {{ action }} Usuario
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{{ request.path }}" data-spa-form novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nombre completo</label>
+                        <input type="text" name="nombre" class="form-control"
+                               pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$"
+                               value="{{ form.nombre.value|default:'' }}"
+                               placeholder="Solo letras y espacios" required>
+                        {% if form.nombre.errors %}<div class="text-danger small">{{ form.nombre.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Correo electrónico</label>
+                        <input type="email" name="correo" class="form-control"
+                               value="{{ form.correo.value|default:'' }}"
+                               placeholder="correo@ejemplo.com" required>
+                        {% if form.correo.errors %}<div class="text-danger small">{{ form.correo.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Contraseña</label>
+                        <input type="password" name="contrasena" class="form-control"
+                               pattern="^[a-zA-Z0-9]+$"
+                               placeholder="Solo letras y números (mín. 8)" minlength="8" required>
+                        <div class="form-text">Sin caracteres especiales para mayor seguridad.</div>
+                        {% if form.contrasena.errors %}<div class="text-danger small">{{ form.contrasena.errors }}</div>{% endif %}
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">{{ action }}</button>
+                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary" data-spa-link>Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

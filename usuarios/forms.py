@@ -9,7 +9,7 @@ class RegistroForm(forms.ModelForm):
         help_text="Mínimo 8 caracteres, solo letras y números permitidos."
     )
     nombre = forms.CharField(
-        widget=forms.TextInput(attrs={'class': 'form-control', 'pattern': '^[a-zA-Z\s]+$'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'pattern': r'^[a-zA-Z\s]+$'}),
         help_text="Solo letras y espacios."
     )
     correo = forms.EmailField(

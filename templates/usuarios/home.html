@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="card-title">¡Bienvenido, {{ user.nombre }}! 👋</h2>
+                <p class="card-text text-muted">
+                    Rol: <strong>{{ user.id_rol }}</strong> &nbsp;|&nbsp;
+                    Saldo MetroCoins: <strong>{{ user.saldo_metrocoins }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% if user.id_rol.nombre == 'Administrador' %}
+    <div class="col-md-4">
+        <div class="card shadow text-center py-3">
+            <div class="card-body">
+                <h1>👥</h1>
+                <h5 class="card-title">Gestionar Usuarios</h5>
+                <p class="card-text text-muted">Crear, editar y eliminar usuarios del sistema.</p>
+                <a href="{% url 'user_list' %}" class="btn btn-primary" data-spa-link>Ver Usuarios</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="col-md-4">
+        <div class="card shadow text-center py-3">
+            <div class="card-body">
+                <h1>🚇</h1>
+                <h5 class="card-title">Metro de Medellín</h5>
+                <p class="card-text text-muted">Sistema de gestión integral del Metro de Medellín.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow text-center py-3">
+            <div class="card-body">
+                <h1>💰</h1>
+                <h5 class="card-title">MetroCoins</h5>
+                <p class="card-text text-muted">Tu saldo actual: <strong>{{ user.saldo_metrocoins }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
