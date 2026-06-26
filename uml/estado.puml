@@ -1,0 +1,40 @@
+@startuml Estados
+skinparam style strictuml
+skinparam backgroundColor #f9f9f9
+
+[*] --> Desconectado : Visitante ingresa al sitio
+
+state Desconectado {
+    [*] --> ViendoInicio
+    ViendoInicio --> ViendoLogin : Clic Iniciar Sesión
+    ViendoInicio --> ViendoRegistro : Clic Regístrate
+    ViendoRegistro --> ViendoLogin : Ya tengo cuenta
+    ViendoLogin --> ViendoRegistro : No tengo cuenta
+}
+
+state Conectado {
+    [*] --> Dashboard
+    state Dashboard
+    
+    state "Gestión de Usuarios (Admin)" as AdminPanel {
+        state ViendoLista
+        state CreandoUsuario
+        state EditandoUsuario
+        state EliminandoUsuario
+        
+        ViendoLista --> CreandoUsuario : Clic Crear
+        ViendoLista --> EditandoUsuario : Clic Editar
+        ViendoLista --> EliminandoUsuario : Clic Eliminar
+        
+        CreandoUsuario --> ViendoLista : Guardar / Cancelar
+        EditandoUsuario --> ViendoLista : Guardar / Cancelar
+        EliminandoUsuario --> ViendoLista : Confirmar / Cancelar
+    }
+    
+    Dashboard --> AdminPanel : Si es Administrador
+}
+
+Desconectado --> Conectado : Login exitoso / Registro exitoso
+Conectado --> Desconectado : Clic Cerrar Sesión
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml CasosDeUso
+skinparam style strictuml
+skinparam handwritten false
+skinparam backgroundColor #f9f9f9
+
+actor "Administrador" as admin
+actor "Usuario Regular" as user
+actor "Visitante" as guest
+
+package "Sistema MetroMed" {
+    usecase "Iniciar Sesión" as UC1
+    usecase "Registrarse" as UC2
+    usecase "Cerrar Sesión" as UC3
+    usecase "Gestionar Usuarios (CRUD)" as UC4
+    usecase "Ver Dashboard" as UC5
+}
+
+guest --> UC1
+guest --> UC2
+
+user --> UC1
+user --> UC3
+user --> UC5
+
+admin --> UC1
+admin --> UC3
+admin --> UC4
+admin --> UC5
+
+@enduml

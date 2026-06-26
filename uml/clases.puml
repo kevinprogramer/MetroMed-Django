@@ -1,0 +1,30 @@
+@startuml Clases
+skinparam style strictuml
+skinparam handwritten false
+skinparam backgroundColor #f9f9f9
+
+class Rol {
+    +id_rol: UUID [PK]
+    +nombre: CharField
+    +descripcion: TextField
+    --
+    +__str__(): str
+}
+
+class Usuario {
+    +id_usuario: UUID [PK]
+    +nombre: CharField
+    +correo: EmailField [Unique]
+    +contrasena: CharField
+    +is_active: Boolean
+    +is_staff: Boolean
+    +is_superuser: Boolean
+    --
+    +__str__(): str
+    +has_perm(): bool
+    +has_module_perms(): bool
+}
+
+Usuario "many" -- "1" Rol : id_rol >
+
+@enduml

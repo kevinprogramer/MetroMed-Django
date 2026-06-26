@@ -1,0 +1,29 @@
+@startuml Secuencia
+skinparam style strictuml
+skinparam backgroundColor #f9f9f9
+autonumber
+
+actor "Usuario" as user
+participant "Navegador (SPA)" as nav
+participant "Django (views.py)" as backend
+database "Supabase (PostgreSQL)" as db
+
+user -> nav : Clic en "Iniciar Sesión"
+nav -> backend : GET /login/ (spa=1)
+backend -> nav : Retorna login.html (Parcial)
+nav -> nav : Inyecta HTML en #spa-content
+user -> nav : Ingresa credenciales y envía
+nav -> backend : POST /login/ (AJAX FormData)
+backend -> db : authenticate(correo, contrasena)
+db --> backend : Resultado (Usuario o None)
+alt Credenciales Válidas
+    backend -> backend : auth_login(user)
+    backend -> nav : Redirige a / (302)
+    nav -> nav : window.location.href = "/"
+    nav -> backend : GET /
+    backend -> nav : Retorna home.html completo
+else Credenciales Inválidas
+    backend -> nav : Retorna login.html (con mensajes de error)
+    nav -> nav : Inyecta HTML y dispara SweetAlert2
+end
+@enduml

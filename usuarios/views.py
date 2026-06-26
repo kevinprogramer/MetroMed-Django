@@ -35,6 +35,9 @@ def user_login(request):
                 messages.error(request, "Credenciales incorrectas.")
     else:
         form = LoginForm()
+        
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
+        return render(request, 'usuarios/partials/login.html', {'form': form})
     return render(request, 'usuarios/login.html', {'form': form})
 
 def user_logout(request):
