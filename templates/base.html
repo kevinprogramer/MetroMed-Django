@@ -53,14 +53,36 @@
     <script src="/static/js/sweetalert2.all.min.js"></script>
     <script src="/static/js/spa.js"></script>
     
+    <!-- Pass the messages to a secure script tag -->
+    {% if messages %}
+        <script type="application/json" id="django-messages">
+            [
+                {% for message in messages %}
+                    {
+                        "tags": "{{ message.tags|escapejs }}",
+                        "text": "{{ message|escapejs }}"
+                    }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]
+        </script>
+    {% endif %}
+
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            {% if messages %}
-                {% for message in messages %}
+            const messagesElement = document.getElementById('django-messages');
+            
+            if (messagesElement) {
+                const messages = JSON.parse(messagesElement.textContent);
+                
+                messages.forEach(message => {
+                    let iconType = 'info';
+                    if (message.tags.includes('error')) iconType = 'error';
+                    if (message.tags.includes('success')) iconType = 'success';
+                    
                     Swal.fire({
-                        title: '{{ message.tags|title }}',
-                        text: '{{ message }}',
-                        icon: '{% if message.tags == "error" %}error{% elif message.tags == "success" %}success{% else %}info{% endif %}',
+                        title: message.tags.charAt(0).toUpperCase() + message.tags.slice(1),
+                        text: message.text,
+                        icon: iconType,
                         confirmButtonColor: '#66cdaa',
                         toast: true,
                         position: 'top-end',
@@ -68,8 +90,8 @@
                         timer: 4000,
                         timerProgressBar: true
                     });
-                {% endfor %}
-            {% endif %}
+                });
+            }
         });
     </script>
 </body>
