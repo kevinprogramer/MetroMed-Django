@@ -42,6 +42,12 @@
         </div>
     </nav>
 
+    <!-- Contenedor SPA -->
+    <main class="container mt-4" id="spa-content">
+        {% block content %}
+        {% endblock content %}
+    </main>
+
     <!-- Scripts Locales -->
     <script src="/static/js/bootstrap.bundle.min.js"></script>
     <script src="/static/js/sweetalert2.all.min.js"></script>
