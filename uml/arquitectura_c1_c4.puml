@@ -1,0 +1,67 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title MetroMed - Modelos C1 a C4 y Patrones
+
+' C1: Contexto del Sistema
+System_Boundary(c1, "Modelo C1: Contexto de MetroMed") {
+    Person(admin, "Administrador", "Gestiona la plataforma y a los usuarios.")
+    Person(user, "Usuario Regular", "Consulta información y servicios del Metro.")
+    System(metromed_sys, "Sistema MetroMed", "Plataforma de gestión del Metro de Medellín.")
+    Rel(admin, metromed_sys, "Administra usuarios y configuraciones")
+    Rel(user, metromed_sys, "Interactúa con servicios")
+}
+
+' C2: Contenedores
+System_Boundary(c2, "Modelo C2: Contenedores") {
+    Container(spa, "SPA Frontend", "Vanilla JS, Bootstrap Local", "Proporciona la interfaz interactiva SPA.")
+    Container(django_app, "Backend API / Web App", "Python, Django", "Maneja lógica de negocio, validaciones y vistas.")
+    ContainerDb(db, "Supabase Database", "PostgreSQL", "Almacena Roles, Usuarios, MetroCoins.")
+    
+    Rel(spa, django_app, "Realiza Fetch/AJAX", "JSON/HTML")
+    Rel(django_app, db, "Lectura y Escritura", "SQL/ORM")
+}
+
+' C3: Componentes
+Container_Boundary(c3, "Modelo C3: Componentes (Django App)") {
+    Component(auth_controller, "Autenticación", "Django Auth", "Valida credenciales y roles (Role Required)")
+    Component(user_view, "User Views", "views.py", "Controladores CRUD de Usuarios (SPA Partials)")
+    Component(user_form, "User Forms", "forms.py", "Valida datos de entrada (Regex, ModelForm)")
+    Component(user_model, "User Model", "models.py", "Representa la tabla usuarios y gestiona lógica de BD")
+
+    Rel(user_view, user_form, "Usa")
+    Rel(user_view, auth_controller, "Verifica Sesión")
+    Rel(user_form, user_model, "Actualiza/Crea")
+}
+
+' C4: Código (Ejemplo de Clase / Patrones)
+note right of user_model
+  **Patrones de Diseño Identificados:**
+  1. **MVC (Model-View-Controller)**: Implementado por el framework Django (MTV - Model-Template-View).
+  2. **Active Record**: Usado por el ORM de Django (clases Rol y Usuario interactúan directo con BD).
+  3. **Decorator**: Usado en vistas (`@login_required`, `@role_required`) para agregar comportamiento sin modificar código base.
+  4. **Singleton**: Implícito en configuraciones (settings) y algunas clases base manejadas por Django.
+  5. **Strategy**: Usado implícitamente en la validación del ModelForm y la estrategia de Hash de contraseñas.
+end note
+
+class "Usuario (Model)" as Usuario {
+    + id_usuario: int
+    + id_rol: int
+    + nombre: str
+    + correo: str
+    + contrasena: str
+    + fecha_registro: datetime
+    + saldo_metrocoins: decimal
+    + verificado: bool
+}
+
+class "RegistroForm (ModelForm)" as RegistroForm {
+    + clean_nombre()
+    + clean_contrasena()
+}
+
+RegistroForm ..> Usuario : Depende de (Valida y Construye)
+
+@enduml
