@@ -10,4 +10,5 @@ urlpatterns = [
     path('users/create/', views.user_create, name='user_create'),
     path('users/<int:pk>/update/', views.user_update, name='user_update'),
     path('users/<int:pk>/delete/', views.user_delete, name='user_delete'),
+    path('users/export/csv/', views.user_export_csv, name='user_export_csv'),
 ]

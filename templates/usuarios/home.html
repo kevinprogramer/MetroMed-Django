@@ -17,7 +17,7 @@
 <div class="row">
     {% if user.id_rol.nombre == 'Administrador' %}
     <div class="col-md-4">
-        <div class="card shadow text-center py-3">
+        <div class="card shadow text-center py-3 mb-4">
             <div class="card-body">
                 <h1>👥</h1>
                 <h5 class="card-title">Gestionar Usuarios</h5>
@@ -25,6 +25,54 @@
                 <a href="{% url 'user_list' %}" class="btn btn-primary" data-spa-link>Ver Usuarios</a>
             </div>
         </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-white border-0 pt-3">
+                <h5 class="mb-0">Distribución de Usuarios por Rol</h5>
+            </div>
+            <div class="card-body" style="height: 220px; position: relative;">
+                <canvas id="rolesChart"></canvas>
+            </div>
+        </div>
+        <script id="roles-labels" type="application/json">{{ roles_labels|safe|default:"[]" }}</script>
+        <script id="roles-counts" type="application/json">{{ roles_counts|safe|default:"[]" }}</script>
+        <script>
+            // Este script se ejecutará gracias a la modificación en spa.js
+            setTimeout(() => {
+                const canvas = document.getElementById('rolesChart');
+                if (canvas && typeof Chart !== 'undefined') {
+                    // Prevenir múltiples instancias si se recarga rápido
+                    if (window.myRolesChart) {
+                        window.myRolesChart.destroy();
+                    }
+                    const ctx = canvas.getContext('2d');
+                    const rolesLabels = JSON.parse(document.getElementById('roles-labels').textContent);
+                    const rolesCounts = JSON.parse(document.getElementById('roles-counts').textContent);
+                    
+                    window.myRolesChart = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: rolesLabels,
+                            datasets: [{
+                                data: rolesCounts,
+                                backgroundColor: [
+                                    '#66cdaa', '#4682b4', '#ffa07a', '#20b2aa', '#87ceeb'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'right' }
+                            }
+                        }
+                    });
+                }
+            }, 100);
+        </script>
     </div>
     {% endif %}
     <div class="col-md-4">

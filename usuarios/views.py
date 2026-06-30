@@ -2,6 +2,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Count, Q
+from django.core.paginator import Paginator
+from django.http import HttpResponse
+import csv
 from .models import Usuario, Rol
 from .forms import RegistroForm, LoginForm
 from functools import wraps
@@ -69,16 +73,35 @@ def user_register(request):
 
 @login_required
 def home(request):
-    return render(request, 'usuarios/home.html')
+    context = {}
+    if request.user.id_rol and request.user.id_rol.nombre == 'Administrador':
+        # Datos para el gráfico de roles
+        roles_data = Rol.objects.annotate(num_usuarios=Count('usuario'))
+        context['roles_labels'] = [r.nombre for r in roles_data]
+        context['roles_counts'] = [r.num_usuarios for r in roles_data]
+        
+    return render(request, 'usuarios/home.html', context)
 
-# CRUD Views para Usuarios
 @login_required
 @role_required('Administrador')
 def user_list(request):
-    usuarios = Usuario.objects.all()
+    query = request.GET.get('q', '')
+    usuarios = Usuario.objects.all().order_by('id_usuario')
+    
+    if query:
+        usuarios = usuarios.filter(
+            Q(nombre__icontains=query) | Q(correo__icontains=query)
+        )
+        
+    paginator = Paginator(usuarios, 10) # 10 usuarios por página
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    context = {'usuarios': page_obj, 'query': query}
+    
     if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
-        return render(request, 'usuarios/partials/user_list.html', {'usuarios': usuarios})
-    return render(request, 'usuarios/user_list_page.html', {'usuarios': usuarios})
+        return render(request, 'usuarios/partials/user_list.html', context)
+    return render(request, 'usuarios/user_list_page.html', context)
 
 @login_required
 @role_required('Administrador')
@@ -125,3 +148,20 @@ def user_delete(request, pk):
     if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('spa'):
         return render(request, 'usuarios/partials/user_confirm_delete.html', {'usuario': usuario})
     return render(request, 'usuarios/user_confirm_delete_page.html', {'usuario': usuario})
+
+@login_required
+@role_required('Administrador')
+def user_export_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="usuarios_metromed.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['ID', 'Nombre', 'Correo', 'Rol', 'MetroCoins', 'Verificado', 'Fecha Registro'])
+
+    usuarios = Usuario.objects.all().values_list(
+        'id_usuario', 'nombre', 'correo', 'id_rol__nombre', 'saldo_metrocoins', 'verificado', 'fecha_registro'
+    )
+    for usuario in usuarios:
+        writer.writerow(usuario)
+
+    return response

@@ -56,6 +56,15 @@ function loadContent(url, pushState) {
             if (pushState) {
                 history.pushState({url: url}, "", url);
             }
+            
+            // Execute scripts inside the new content
+            const scripts = document.getElementById("spa-content").querySelectorAll("script");
+            scripts.forEach(oldScript => {
+                const newScript = document.createElement("script");
+                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                oldScript.parentNode.replaceChild(newScript, oldScript);
+            });
             // Re-initialize bootstrap components if any
         }
     })
@@ -84,6 +93,13 @@ function submitForm(url, method, formData) {
     .then(html => {
         if (html) {
             document.getElementById("spa-content").innerHTML = html;
+            const scripts = document.getElementById("spa-content").querySelectorAll("script");
+            scripts.forEach(oldScript => {
+                const newScript = document.createElement("script");
+                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                oldScript.parentNode.replaceChild(newScript, oldScript);
+            });
         }
     })
     .catch(err => console.error("Error submitting form", err));
