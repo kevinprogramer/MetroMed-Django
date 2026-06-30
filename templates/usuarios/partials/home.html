@@ -1,0 +1,141 @@
+<!-- Dashboard Home -->
+<div class="animate-in">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner mb-4">
+        <h2>Bienvenido de vuelta, {{ user.nombre }} 👋</h2>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <span class="badge-info">🛡️ {{ user.id_rol }}</span>
+            <span class="badge-info">💰 {{ user.saldo_metrocoins }} MetroCoins</span>
+        </div>
+    </div>
+
+    {% if user.id_rol.nombre == 'Administrador' %}
+    <!-- Admin Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card h-100">
+                <div class="stat-icon" style="background: rgba(127,255,212,0.12);">👥</div>
+                <div class="stat-value">{{ total_usuarios|default:"—" }}</div>
+                <div class="stat-label">Usuarios Totales</div>
+                <a href="{% url 'user_list' %}" class="btn btn-primary btn-sm mt-3" data-spa-link>Gestionar</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card h-100">
+                <div class="stat-icon" style="background: rgba(32,178,170,0.12);">✅</div>
+                <div class="stat-value">{{ total_verificados|default:"—" }}</div>
+                <div class="stat-label">Verificados</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card h-100">
+                <div class="stat-icon" style="background: rgba(252,129,129,0.12);">⏳</div>
+                <div class="stat-value">{{ total_pendientes|default:"—" }}</div>
+                <div class="stat-label">Sin Verificar</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>📊 Distribución de Usuarios por Rol</span>
+                </div>
+                <div class="card-body p-4">
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="rolesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script id="roles-labels" type="application/json">{{ roles_labels|safe|default:"[]" }}</script>
+    <script id="roles-counts" type="application/json">{{ roles_counts|safe|default:"[]" }}</script>
+    <script>
+        setTimeout(() => {
+            const canvas = document.getElementById('rolesChart');
+            if (canvas && typeof Chart !== 'undefined') {
+                if (window.myRolesChart) window.myRolesChart.destroy();
+                const ctx = canvas.getContext('2d');
+                const rolesLabels = JSON.parse(document.getElementById('roles-labels').textContent);
+                const rolesCounts = JSON.parse(document.getElementById('roles-counts').textContent);
+
+                window.myRolesChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: rolesLabels,
+                        datasets: [{
+                            label: 'Usuarios',
+                            data: rolesCounts,
+                            backgroundColor: [
+                                'rgba(127, 255, 212, 0.7)',
+                                'rgba(102, 205, 170, 0.7)',
+                                'rgba(32, 178, 170, 0.7)',
+                                'rgba(72, 209, 204, 0.7)'
+                            ],
+                            borderColor: [
+                                '#7fffd4',
+                                '#66cdaa',
+                                '#20b2aa',
+                                '#48d1cc'
+                            ],
+                            borderWidth: 2,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1a2332',
+                                titleFont: { family: 'Inter', size: 13, weight: '600' },
+                                bodyFont: { family: 'Inter', size: 12 },
+                                padding: 12,
+                                cornerRadius: 8,
+                                displayColors: false,
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1, font: { family: 'Inter', size: 12 } },
+                                grid: { color: 'rgba(0,0,0,0.04)' }
+                            },
+                            x: {
+                                ticks: { font: { family: 'Inter', size: 12, weight: '600' } },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        }, 150);
+    </script>
+    {% endif %}
+
+    <!-- Quick Info Cards -->
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card stat-card h-100">
+                <div class="stat-icon" style="background: rgba(127,255,212,0.12);">🚇</div>
+                <div class="stat-label mb-2">Red MetroMed</div>
+                <p class="text-muted small mb-0">Conectando Medellín de forma sostenible y segura. Gestión de rutas, estaciones y servicios.</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card stat-card h-100">
+                <div class="stat-icon" style="background: rgba(255,193,7,0.12);">💰</div>
+                <div class="stat-value" style="color: var(--color-primary-deeper);">{{ user.saldo_metrocoins }}</div>
+                <div class="stat-label">MetroCoins Disponibles</div>
+            </div>
+        </div>
+    </div>
+
+</div>

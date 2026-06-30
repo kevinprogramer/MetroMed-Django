@@ -11,4 +11,10 @@ urlpatterns = [
     path('users/<int:pk>/update/', views.user_update, name='user_update'),
     path('users/<int:pk>/delete/', views.user_delete, name='user_delete'),
     path('users/export/csv/', views.user_export_csv, name='user_export_csv'),
+    
+    # Funciones de Usuario Regular
+    path('billetera/', views.billetera, name='billetera'),
+    path('viajes/', views.planificador_viajes, name='viajes'),
+    path('historial/', views.historial, name='historial'),
+    path('perfil/', views.mi_perfil, name='mi_perfil'),
 ]

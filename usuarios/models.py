@@ -68,3 +68,19 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.nombre
+
+class Transaccion(models.Model):
+    id_transaccion = models.AutoField(primary_key=True)
+    id_usuario = models.ForeignKey(Usuario, models.DO_NOTHING, db_column='id_usuario')
+    tipo = models.CharField(max_length=50) # 'Recarga', 'Viaje'
+    monto = models.DecimalField(max_digits=10, decimal_places=2)
+    descripcion = models.CharField(max_length=255, null=True, blank=True)
+    fecha = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'transacciones'
+        managed = False
+        ordering = ['-fecha']
+
+    def __str__(self):
+        return f"{self.tipo} - {self.monto} ({self.id_usuario.nombre})"

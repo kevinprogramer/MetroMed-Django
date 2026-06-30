@@ -3,38 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MetroMed - Gestión</title>
+    <title>MetroMed — Sistema de Gestión</title>
+    <meta name="description" content="Plataforma de gestión integral del Metro de Medellín">
     <!-- Bootstrap Local -->
     <link href="/static/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/css/styles.css" rel="stylesheet">
+    <link href="/static/css/styles.css?v=2" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="{% url 'home' %}" data-spa-link>MetroMed</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid" style="max-width: 1200px; margin: 0 auto;">
+            <a class="navbar-brand" href="{% url 'home' %}" data-spa-link>
+                <span class="brand-icon">🚇</span>
+                MetroMed
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto gap-1">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'home' %}" data-spa-link>Inicio</a>
+                            <a class="nav-link" href="{% url 'home' %}" data-spa-link>🏠 Inicio</a>
                         </li>
-                        {% if user.id_rol.nombre == 'Administrador' %}
+                        {% if user.id_rol and user.id_rol.nombre == 'Administrador' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/users/' %}active{% endif %}" href="{% url 'user_list' %}" data-spa-link>👥 Gestión de Usuarios</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/billetera/' %}active{% endif %}" href="{% url 'billetera' %}" data-spa-link>💰 Mi Billetera</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/viajes/' %}active{% endif %}" href="{% url 'viajes' %}" data-spa-link>🗺️ Planificador</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/historial/' %}active{% endif %}" href="{% url 'historial' %}" data-spa-link>🧾 Mi Historial</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/perfil/' %}active{% endif %}" href="{% url 'mi_perfil' %}" data-spa-link>👤 Mi Perfil</a>
+                    </li>
+                    {% endif %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'user_list' %}" data-spa-link>Usuarios</a>
-                        </li>
-                        {% endif %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'logout' %}">Cerrar Sesión</a>
+                            <a class="nav-link nav-link-logout" href="{% url 'logout' %}">⏻ Salir</a>
                         </li>
                     {% else %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}" data-spa-link>Iniciar Sesión</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link btn btn-outline-light ms-2 px-3 premium-btn" href="{% url 'register' %}" data-spa-link>Regístrate</a>
+                            <a class="nav-link premium-btn ms-2" href="{% url 'register' %}" data-spa-link>Crear Cuenta</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -43,16 +60,20 @@
     </nav>
 
     <!-- Contenedor SPA -->
-    <main class="container mt-4" id="spa-content">
+    <main class="main-content" id="spa-content">
         {% block content %}
         {% endblock content %}
     </main>
 
+    <footer class="footer">
+        <p class="mb-0">© 2026 MetroMed — Sistema de Gestión Integral</p>
+    </footer>
+
     <!-- Scripts Locales -->
-    <script src="/static/js/bootstrap.bundle.min.js"></script>
-    <script src="/static/js/sweetalert2.all.min.js"></script>
-    <script src="/static/js/chart.umd.js"></script>
-    <script src="/static/js/spa.js"></script>
+    <script src="/static/js/bootstrap.bundle.min.js?v=4"></script>
+    <script src="/static/js/sweetalert2.all.min.js?v=4"></script>
+    <script src="/static/js/chart.umd.js?v=4"></script>
+    <script src="/static/js/spa.js?v=4"></script>
     
     <!-- Pass the messages to a secure script tag -->
     {% if messages %}
@@ -81,7 +102,7 @@
                     if (message.tags.includes('success')) iconType = 'success';
                     
                     Swal.fire({
-                        title: message.tags.charAt(0).toUpperCase() + message.tags.slice(1),
+                        title: iconType === 'success' ? '¡Listo!' : iconType === 'error' ? 'Error' : 'Info',
                         text: message.text,
                         icon: iconType,
                         confirmButtonColor: '#66cdaa',
@@ -89,7 +110,10 @@
                         position: 'top-end',
                         showConfirmButton: false,
                         timer: 4000,
-                        timerProgressBar: true
+                        timerProgressBar: true,
+                        customClass: {
+                            popup: 'shadow-lg'
+                        }
                     });
                 });
             }

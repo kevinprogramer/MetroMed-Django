@@ -52,8 +52,6 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'config.urls'
 
-import os
-
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -79,9 +77,9 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'postgres',
-        'USER': 'postgres',
+        'USER': 'postgres.hyroajusvitpmlhivzmc',
         'PASSWORD': 'Cr9564821313',
-        'HOST': 'db.hyroajusvitpmlhivzmc.supabase.co',
+        'HOST': 'aws-1-us-west-2.pooler.supabase.com',
         'PORT': '5432',
     }
 }
@@ -123,6 +121,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Auth Config
 AUTH_USER_MODEL = 'usuarios.Usuario'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'

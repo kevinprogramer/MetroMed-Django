@@ -1,39 +1,67 @@
 <!-- Partial: Formulario de usuario para SPA -->
-<div class="row justify-content-center">
-    <div class="col-md-7">
-        <div class="card shadow">
-            <div class="card-header">
-                {% if action == 'Crear' %}➕{% else %}✏️{% endif %} {{ action }} Usuario
+<div class="row justify-content-center mt-3 mb-5 animate-in">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-md border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom pt-4 pb-3 px-4 d-flex align-items-center justify-content-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background-color: rgba(127,255,212,0.15);">
+                    <span style="font-size: 1.5rem;">{% if action == 'Crear' %}➕{% else %}✏️{% endif %}</span>
+                </div>
+                <h4 class="fw-bold mb-0" style="color: var(--color-secondary);">{{ action }} Usuario</h4>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body p-4 px-md-5 py-md-4">
                 <form method="post" action="{{ request.path }}" data-spa-form novalidate>
                     {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Nombre completo</label>
-                        <input type="text" name="nombre" class="form-control"
+                    <div class="form-floating mb-3">
+                        <input type="text" name="nombre" class="form-control" id="floatingNombre"
                                pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$"
                                value="{{ form.nombre.value|default:'' }}"
-                               placeholder="Solo letras y espacios" required>
-                        {% if form.nombre.errors %}<div class="text-danger small">{{ form.nombre.errors }}</div>{% endif %}
+                               placeholder="Nombre completo" required>
+                        <label for="floatingNombre">Nombre completo</label>
+                        {% if form.nombre.errors %}<div class="text-danger small mt-1">{{ form.nombre.errors }}</div>{% endif %}
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Correo electrónico</label>
-                        <input type="email" name="correo" class="form-control"
+                    
+                    <div class="form-floating mb-3">
+                        <input type="email" name="correo" class="form-control" id="floatingCorreo"
                                value="{{ form.correo.value|default:'' }}"
                                placeholder="correo@ejemplo.com" required>
-                        {% if form.correo.errors %}<div class="text-danger small">{{ form.correo.errors }}</div>{% endif %}
+                        <label for="floatingCorreo">Correo electrónico</label>
+                        {% if form.correo.errors %}<div class="text-danger small mt-1">{{ form.correo.errors }}</div>{% endif %}
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Contraseña</label>
-                        <input type="password" name="contrasena" class="form-control"
-                               pattern="^[a-zA-Z0-9]+$"
-                               placeholder="Solo letras y números (mín. 8)" minlength="8" required>
-                        <div class="form-text">Sin caracteres especiales para mayor seguridad.</div>
-                        {% if form.contrasena.errors %}<div class="text-danger small">{{ form.contrasena.errors }}</div>{% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-floating mb-4">
+                                <input type="password" name="contrasena" class="form-control" id="floatingPass"
+                                       pattern="^[a-zA-Z0-9]+$"
+                                       placeholder="Contraseña" {% if action == 'Crear' %}required minlength="8"{% endif %}>
+                                <label for="floatingPass">Contraseña</label>
+                                <div class="form-text mt-1">
+                                    {% if action == 'Crear' %}
+                                        Mínimo 8 caracteres. Solo letras y números.
+                                    {% else %}
+                                        Déjalo en blanco para mantener la contraseña actual.
+                                    {% endif %}
+                                </div>
+                                {% if form.contrasena.errors %}<div class="text-danger small mt-1">{{ form.contrasena.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating mb-4">
+                                {{ form.id_rol }}
+                                <label for="{{ form.id_rol.id_for_label }}">Rol del Usuario</label>
+                                {% if form.id_rol.errors %}<div class="text-danger small mt-1">{{ form.id_rol.errors }}</div>{% endif %}
+                            </div>
+                        </div>
                     </div>
-                    <div class="d-flex gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary">{{ action }}</button>
-                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary" data-spa-link>Cancelar</a>
+                    
+                    <div class="form-check mb-4 form-switch">
+                        {{ form.verificado }}
+                        <label class="form-check-label" for="{{ form.verificado.id_for_label }}">Usuario verificado</label>
+                    </div>
+                    
+                    <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4 pt-2 border-top">
+                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary py-2 px-4 fw-bold" data-spa-link>Cancelar</a>
+                        <button type="submit" class="btn btn-primary py-2 px-4 fw-bold shadow-sm">Guardar Cambios</button>
                     </div>
                 </form>
             </div>

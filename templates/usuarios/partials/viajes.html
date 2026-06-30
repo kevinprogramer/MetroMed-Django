@@ -1,0 +1,61 @@
+<div class="animate-in mt-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1" style="color: var(--color-secondary);">🗺️ Planificador de Viajes</h4>
+            <p class="text-muted small mb-0">Calcula tu ruta y paga tu viaje fácilmente</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <form method="post" action="{% url 'viajes' %}" data-spa-form>
+                        {% csrf_token %}
+                        
+                        <div class="row position-relative">
+                            <!-- Línea conectora visual -->
+                            <div class="d-none d-md-block position-absolute" style="left: 50%; top: 20%; bottom: 20%; width: 2px; background-color: var(--color-primary-light); z-index: 0; transform: translateX(-50%);"></div>
+                            
+                            <div class="col-md-5 position-relative z-index-1 bg-white p-3 rounded">
+                                <label class="form-label text-muted small fw-bold">📍 Estación Origen</label>
+                                <select name="origen" class="form-select form-select-lg shadow-none" style="border-color: #e2e8f0;" required>
+                                    <option value="" disabled selected>Selecciona origen...</option>
+                                    {% for estacion in estaciones %}
+                                    <option value="{{ estacion }}">{{ estacion }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-2 d-flex align-items-center justify-content-center py-3 position-relative z-index-1">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white shadow-sm" style="width: 40px; height: 40px; background-color: var(--color-primary-dark);">
+                                    →
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-5 position-relative z-index-1 bg-white p-3 rounded">
+                                <label class="form-label text-muted small fw-bold">🏁 Estación Destino</label>
+                                <select name="destino" class="form-select form-select-lg shadow-none" style="border-color: #e2e8f0;" required>
+                                    <option value="" disabled selected>Selecciona destino...</option>
+                                    {% for estacion in estaciones %}
+                                    <option value="{{ estacion }}">{{ estacion }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="alert mt-4 mb-4 text-center border-0" style="background-color: rgba(127,255,212,0.1); color: var(--color-primary-deeper);">
+                            <span class="fw-bold">Costo del viaje:</span> 1.50 MC (Tarifa Plana Integrada)
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm py-3">Pagar Viaje con MetroCoins</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

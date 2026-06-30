@@ -1,0 +1,80 @@
+<div class="animate-in mt-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1" style="color: var(--color-secondary);">🧾 Mi Historial</h4>
+            <p class="text-muted small mb-0">Revisa tus recargas y viajes recientes</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Fecha y Hora</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th class="pe-4 text-end">Monto (MC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transacciones %}
+                        <tr>
+                            <td class="ps-4 text-muted small">{{ t.fecha|date:"d M Y, h:i A" }}</td>
+                            <td>
+                                {% if t.tipo == 'Recarga' %}
+                                    <span class="badge" style="background-color: #e6fffa; color: #319795;">💳 Recarga</span>
+                                {% else %}
+                                    <span class="badge" style="background-color: #fff5f5; color: #e53e3e;">🚇 Viaje</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ t.descripcion }}</td>
+                            <td class="pe-4 text-end fw-bold {% if t.monto > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if t.monto > 0 %}+{% endif %}{{ t.monto }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div style="font-size: 2.5rem; opacity: 0.3;">📭</div>
+                                <p class="text-muted mt-2 mb-0">No tienes transacciones recientes.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if transacciones.has_other_pages %}
+    <nav aria-label="Navegación de páginas" class="mt-4 mb-3">
+        <ul class="pagination justify-content-center mb-0">
+            {% if transacciones.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ transacciones.previous_page_number }}" data-spa-link>← Anterior</a>
+                </li>
+            {% endif %}
+            
+            {% for i in transacciones.paginator.page_range %}
+                {% if transacciones.number == i %}
+                    <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}" data-spa-link>{{ i }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if transacciones.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ transacciones.next_page_number }}" data-spa-link>Siguiente →</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+</div>
